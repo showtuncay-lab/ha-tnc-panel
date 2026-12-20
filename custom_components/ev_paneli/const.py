@@ -1,7 +1,7 @@
 """Ev Paneli sabitleri."""
 
 DOMAIN = "ev_paneli"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 PANEL_URL = "ev-paneli"
 PANEL_COMPONENT = "ev-paneli-panel"
