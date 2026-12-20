@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ev Paneli",
+        "description": "Alanlarınızı, cihazlarınızı ve otomasyonlarınızı otomatik bulan bir panel kenar çubuğuna eklenecek.",
+        "data": {
+          "title": "Kenar çubuğu başlığı",
+          "icon": "Simge",
+          "require_admin": "Yalnızca yöneticiler görsün"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ev Paneli zaten kurulu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ev Paneli",
+        "data": {
+          "title": "Kenar çubuğu başlığı",
+          "icon": "Simge",
+          "require_admin": "Yalnızca yöneticiler görsün"
+        }
+      }
+    }
+  }
+}

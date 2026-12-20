@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ev Paneli",
+        "description": "Adds a sidebar dashboard that discovers your areas, devices and automations automatically.",
+        "data": {
+          "title": "Sidebar title",
+          "icon": "Icon",
+          "require_admin": "Only administrators can see it"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ev Paneli is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ev Paneli",
+        "data": {
+          "title": "Sidebar title",
+          "icon": "Icon",
+          "require_admin": "Only administrators can see it"
+        }
+      }
+    }
+  }
+}
