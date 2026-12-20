@@ -1,0 +1,6 @@
+{
+  "name": "Ev Paneli",
+  "render_readme": true,
+  "homeassistant": "2024.12.0",
+  "country": ["TR"]
+}
