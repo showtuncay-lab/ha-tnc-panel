@@ -3,7 +3,7 @@
  * Alanları, cihazları, otomasyonları ve sistem durumunu otomatik bulur.
  * Bağımlılık yok: tek dosya, saf Web Components.
  */
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 
 const STR = {
   tr: {
@@ -531,7 +531,7 @@ class EvPaneliPanel extends HTMLElement {
   _vis(ids) {
     const s = this._settings, h = this._hass;
     if (this._edit) return ids;
-    return ids.filter((id) => !s.hidden.includes(id) && !(s.hide_unavailable && UNAV.has(h.states[id]?.state)));
+    return ids.filter((id) => !s.hidden.includes(id) && !(s.hide_unavailable && h.states[id]?.state === "unavailable"));
   }
 
   _visRooms() {
