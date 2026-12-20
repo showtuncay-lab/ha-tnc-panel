@@ -3,7 +3,7 @@
  * Alanları, cihazları, otomasyonları ve sistem durumunu otomatik bulur.
  * Bağımlılık yok: tek dosya, saf Web Components.
  */
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 const STR = {
   tr: {
@@ -27,7 +27,7 @@ const STR = {
     reset_hidden: "Gizlenenleri geri getir", rescan: "Yeniden tara", saved_server: "Ayarlar sunucuda saklanıyor (tüm cihazlarda aynı).",
     saved_local: "Ayarlar yalnızca bu tarayıcıda saklanıyor.", edit_hint: "Kartlardaki ★ ile favorilere ekleyin, 👁 ile gizleyin. Odaları da ana sayfadan gizleyebilirsiniz.",
     failed: "İşlem başarısız", python: "Python", os: "İşletim sistemi", arch: "Mimari", tz: "Saat dilimi",
-    integrations: "entegrasyon", automations_lc: "otomasyon", run_ok: "Çalıştırıldı", humidity: "nem",
+    integrations: "entegrasyon", automations_lc: "otomasyon", offline_here: "Şu an erişilemeyen cihazlar", offline_n: "erişilemiyor", run_ok: "Çalıştırıldı", humidity: "nem",
   },
   en: {
     home: "Home", media: "Media", automations: "Automations", system: "System", other: "Other",
@@ -50,7 +50,7 @@ const STR = {
     reset_hidden: "Restore hidden items", rescan: "Rescan", saved_server: "Settings are stored on the server (same on every device).",
     saved_local: "Settings are stored in this browser only.", edit_hint: "Use ★ to add favorites and 👁 to hide. Rooms can be hidden from the home tab too.",
     failed: "Action failed", python: "Python", os: "Operating system", arch: "Architecture", tz: "Time zone",
-    integrations: "integrations", automations_lc: "automations", run_ok: "Started", humidity: "humidity",
+    integrations: "integrations", automations_lc: "automations", offline_here: "Currently unavailable devices", offline_n: "unavailable", run_ok: "Started", humidity: "humidity",
   },
 };
 
@@ -337,6 +337,9 @@ details .li{padding-left:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--primary-text-color);
  color:var(--primary-background-color);padding:10px 18px;border-radius:12px;font-size:14px;transition:transform .25s;z-index:10;pointer-events:none}
 .toast.show{transform:translate(-50%,0)}
+details.offline{border:0;margin:22px 0 8px}
+details.offline>summary.sechd{padding:0;cursor:pointer}
+details.offline .grid{margin-top:4px}
 .ver{color:var(--ep-muted);font-size:12px;text-align:center;margin-top:30px}
 `;
 
@@ -1103,6 +1106,7 @@ class EvPaneliPanel extends HTMLElement {
       });
       c.appendChild(box);
     }
+    const offIds = r.ids.filter((id) => !this._settings.hidden.includes(id) && groupOf(domainOf(id), this._hass.states[id]) !== "sensors");
     const active = this._vis(r.ids).filter((id) => !["sensors", "security", "scenes", "cameras"].includes(groupOf(domainOf(id), this._hass.states[id])));
     this._updaters.push(() => {
       const st = this._hass.states;
@@ -1115,6 +1119,8 @@ class EvPaneliPanel extends HTMLElement {
       const parts = [];
       if (lon) parts.push(`${lon} ${this._t("lights_on")}`);
       if (aon - lon > 0) parts.push(`${aon - lon} ${this._t("devices_on")}`);
+      const off = offIds.filter((id) => st[id]?.state === "unavailable").length;
+      if (off) parts.push(`${off} ${this._t("offline_n")}`);
       setText(c.querySelector(".rinfo"), parts.join(" · ") || `${r.ids.length} ${this._t("entities")}`);
       if (btn.isConnected) {
         btn.classList.toggle("on", !!lon);
@@ -1144,11 +1150,32 @@ class EvPaneliPanel extends HTMLElement {
       }
     });
     let shown = 0;
+    const offline = [];
+    const areaName = r.id === "_other" ? null : r.name;
     for (const [g, ic] of GROUPS) {
-      const ids = this._vis(r.groups[g] || []);
+      const all = r.groups[g] || [];
+      const ids = this._vis(all);
+      if (!this._edit) {
+        // erişilemeyenleri tamamen saklamak yerine odanın altında ayrıca göster
+        for (const id of all) {
+          if (!ids.includes(id) && !this._settings.hidden.includes(id) && g !== "sensors") offline.push(id);
+        }
+      }
       if (!ids.length) continue;
       shown++;
-      this._section(main, this._t(g), ic, ids, { areaName: r.id === "_other" ? null : r.name, action: g === "lights" ? this._lightsAction(ids) : null });
+      this._section(main, this._t(g), ic, ids, { areaName, action: g === "lights" ? this._lightsAction(ids) : null });
+    }
+    if (offline.length) {
+      shown++;
+      const det = mk("details", "offline",
+        `<summary class="sechd">${icon("mdi:lan-disconnect")}<h2></h2><span class="cnt">${offline.length}</span></summary>`);
+      setText(det.querySelector("h2"), this._t("offline_here"));
+      const grid = mk("div", "grid");
+      for (const id of offline) grid.appendChild(this._tile(id, { areaName }));
+      det.appendChild(grid);
+      if (sessionStorage.getItem("ev_paneli_offline_open") === "1") det.open = true;
+      det.addEventListener("toggle", () => sessionStorage.setItem("ev_paneli_offline_open", det.open ? "1" : "0"));
+      main.appendChild(det);
     }
     if (!shown) main.appendChild(mk("div", "empty", esc(this._t("nothing"))));
   }
