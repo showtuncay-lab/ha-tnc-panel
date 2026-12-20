@@ -3,7 +3,7 @@
  * Alanları, cihazları, otomasyonları ve sistem durumunu otomatik bulur.
  * Bağımlılık yok: tek dosya, saf Web Components.
  */
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 
 const STR = {
   tr: {
@@ -516,16 +516,9 @@ class EvPaneliPanel extends HTMLElement {
 
   _name(id) { return this._hass.states[id]?.attributes.friendly_name || id; }
 
-  _shortName(id, areaName) {
-    let n = this._name(id);
-    if (areaName) {
-      const a = areaName.toLocaleLowerCase(this._lang), l = n.toLocaleLowerCase(this._lang);
-      if (l.startsWith(a + " ") && n.length > a.length + 2) {
-        n = n.slice(a.length + 1);
-        n = n.charAt(0).toLocaleUpperCase(this._lang) + n.slice(1);
-      }
-    }
-    return n;
+  _shortName(id, _areaName) {
+    // Adlar olduğu gibi gösterilir; kısaltmak isteyen Home Assistant'ta yeniden adlandırır.
+    return this._name(id);
   }
 
   _vis(ids) {
